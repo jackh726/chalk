@@ -17,6 +17,8 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", optional = true, features = ["env-filter"] }
 tracing-tree = { version = "0.2", optional = true }
 rustc-hash = { version = "1.1.0" }
+rustc_type_ir = { git = "https://github.com/rust-lang/rust.git", default-features = false }
+smallvec = "1.8.1"
 
 chalk-derive = { version = "0.90.0-dev.0", path = "../chalk-derive" }
 chalk-ir = { version = "0.90.0-dev.0", path = "../chalk-ir" }
