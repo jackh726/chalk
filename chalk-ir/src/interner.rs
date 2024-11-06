@@ -6,6 +6,7 @@ use crate::CanonicalVarKinds;
 use crate::ClosureId;
 use crate::Constraint;
 use crate::Constraints;
+use crate::DomainGoals;
 use crate::FnDefId;
 use crate::ForeignDefId;
 use crate::GeneratorId;
@@ -144,6 +145,8 @@ pub trait Interner: Debug + Copy + Eq + Hash + Sized {
     /// An `InternedProgramClause` is created by `intern_program_clause` and can be
     /// converted back to its underlying data via `program_clause_data`.
     type InternedProgramClause: Debug + Clone + Eq + Hash;
+
+    type InternedDomainGoals: Debug + Clone + Eq + Hash;
 
     /// "Interned" representation of a list of quantified where clauses.
     /// In normal user code, `Self::InternedQuantifiedWhereClauses` is not referenced.
@@ -564,6 +567,11 @@ pub trait Interner: Debug + Copy + Eq + Hash + Sized {
     /// Lookup the `ProgramClauseData` that was interned to create a `ProgramClause`.
     fn program_clauses_data(self, clauses: &Self::InternedProgramClauses)
         -> &[ProgramClause<Self>];
+
+    fn intern_domain_goals<E>(
+        self,
+        data: impl IntoIterator<Item = Result<DomainGoals<Self>, E>>,
+    ) -> Result<Self::InternedDomainGoals, E>;
 
     /// Create an "interned" quantified where clauses from `data`. This is not
     /// normally invoked directly; instead, you invoke

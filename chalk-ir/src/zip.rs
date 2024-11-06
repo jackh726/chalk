@@ -316,12 +316,12 @@ impl<I: Interner> Zip<I> for Environment<I> {
         b: &Self,
     ) -> Fallible<()> {
         let interner = zipper.interner();
-        assert_eq!(a.clauses.len(interner), b.clauses.len(interner)); // or different numbers of clauses
+        assert_eq!(a.goals.len(interner), b.goals.len(interner)); // or different numbers of clauses
         Zip::zip_with(
             zipper,
             variance,
-            a.clauses.as_slice(interner),
-            b.clauses.as_slice(interner),
+            a.goals.as_slice(interner),
+            b.goals.as_slice(interner),
         )?;
         Ok(())
     }
@@ -354,6 +354,20 @@ impl<I: Interner> Zip<I> for ProgramClauses<I> {
 }
 
 impl<I: Interner> Zip<I> for Constraints<I> {
+    fn zip_with<Z: Zipper<I>>(
+        zipper: &mut Z,
+        variance: Variance,
+        a: &Self,
+        b: &Self,
+    ) -> Fallible<()> {
+        let interner = zipper.interner();
+        Zip::zip_with(zipper, variance, a.as_slice(interner), b.as_slice(interner))?;
+        Ok(())
+    }
+}
+
+
+impl<I: Interner> Zip<I> for DomainGoals<I> {
     fn zip_with<Z: Zipper<I>>(
         zipper: &mut Z,
         variance: Variance,

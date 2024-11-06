@@ -154,42 +154,35 @@ impl Variance {
 /// universal (forall) quantifiers we're within.
 pub struct Environment<I: Interner> {
     /// The clauses in the environment.
-    pub clauses: ProgramClauses<I>,
+    goals: DomainGoals<I>,
 }
 
-impl<I: Interner> Copy for Environment<I> where I::InternedProgramClauses: Copy {}
+impl<I: Interner> Copy for Environment<I> where I::InternedDomainGoals: Copy {}
 
 impl<I: Interner> Environment<I> {
     /// Creates a new environment.
     pub fn new(interner: I) -> Self {
         Environment {
-            clauses: ProgramClauses::empty(interner),
+            goals: DomainGoals::empty(interner),
         }
     }
 
     /// Adds (an iterator of) clauses to the environment.
-    pub fn add_clauses<II>(&self, interner: I, clauses: II) -> Self
+    pub fn add_goals<II>(&self, interner: I, goals: II) -> Self
     where
-        II: IntoIterator<Item = ProgramClause<I>>,
+        II: IntoIterator<Item = DomainGoal<I>>,
     {
         let mut env = self.clone();
-        env.clauses =
-            ProgramClauses::from_iter(interner, env.clauses.iter(interner).cloned().chain(clauses));
+        env.goals = DomainGoals::from_iter(interner, env.goals.iter(interner).cloned().chain(goals));
         env
     }
 
     /// True if any of the clauses in the environment have a consequence of `Compatible`.
     /// Panics if the conditions or constraints of that clause are not empty.
     pub fn has_compatible_clause(&self, interner: I) -> bool {
-        self.clauses.as_slice(interner).iter().any(|c| {
-            let ProgramClauseData(implication) = c.data(interner);
-            match implication.skip_binders().consequence {
+        self.goals.as_slice(interner).iter().any(|c| {
+            match c {
                 DomainGoal::Compatible => {
-                    // We currently don't generate `Compatible` with any conditions or constraints
-                    // If this was needed, for whatever reason, then a third "yes, but must evaluate"
-                    // return value would have to be added.
-                    assert!(implication.skip_binders().conditions.is_empty(interner));
-                    assert!(implication.skip_binders().constraints.is_empty(interner));
                     true
                 }
                 _ => false,
@@ -207,7 +200,7 @@ pub struct InEnvironment<G: HasInterner> {
 }
 
 impl<G: HasInterner<Interner = I> + Copy, I: Interner> Copy for InEnvironment<G> where
-    I::InternedProgramClauses: Copy
+    I::InternedDomainGoals: Copy
 {
 }
 
@@ -2937,6 +2930,12 @@ macro_rules! interned_slice {
         }
     };
 }
+
+interned_slice!(
+    DomainGoals,
+    domain_gaols_data => DomainGoal<I>,
+    intern_domain_goals => InternedDomainGoals
+);
 
 interned_slice!(
     QuantifiedWhereClauses,

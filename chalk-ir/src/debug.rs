@@ -143,6 +143,12 @@ impl<I: Interner> Debug for AliasTy<I> {
     }
 }
 
+impl<I: Interner> Debug for DomainGoals<I> {
+    fn fmt(&self, fmt: &mut Formatter<'_>) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
 impl<I: Interner> Debug for QuantifiedWhereClauses<I> {
     fn fmt(&self, fmt: &mut Formatter<'_>) -> Result<(), Error> {
         I::debug_quantified_where_clauses(self, fmt)
@@ -865,7 +871,7 @@ impl<I: Interner> Debug for ProgramClauseData<I> {
 
 impl<I: Interner> Debug for Environment<I> {
     fn fmt(&self, fmt: &mut Formatter<'_>) -> Result<(), Error> {
-        write!(fmt, "Env({:?})", self.clauses)
+        write!(fmt, "Env(..)")
     }
 }
 

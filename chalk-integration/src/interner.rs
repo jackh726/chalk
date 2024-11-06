@@ -13,6 +13,7 @@ use chalk_ir::{
     GenericArg, GenericArgData, Goal, GoalData, LifetimeData, ProgramClause, ProgramClauseData,
     QuantifiedWhereClause, Variance,
 };
+use chalk_parse::ast::DomainGoal;
 use std::fmt;
 use std::fmt::Debug;
 use std::sync::Arc;
@@ -66,6 +67,7 @@ impl Interner for ChalkIr {
     type InternedSubstitution = Vec<GenericArg<ChalkIr>>;
     type InternedProgramClause = ProgramClauseData<ChalkIr>;
     type InternedProgramClauses = Vec<ProgramClause<ChalkIr>>;
+    type InternedDomainGoals = Vec<DomainGoal>;
     type InternedQuantifiedWhereClauses = Vec<QuantifiedWhereClause<ChalkIr>>;
     type InternedVariableKinds = Vec<VariableKind<ChalkIr>>;
     type InternedCanonicalVarKinds = Vec<CanonicalVarKind<ChalkIr>>;
@@ -326,6 +328,13 @@ impl Interner for ChalkIr {
         self,
         data: impl IntoIterator<Item = Result<QuantifiedWhereClause<Self>, E>>,
     ) -> Result<Self::InternedQuantifiedWhereClauses, E> {
+        data.into_iter().collect()
+    }
+
+    fn intern_domain_goals<E>(
+        self,
+        data: impl IntoIterator<Item = Result<DomainGoals<Self>, E>>,
+    ) -> Result<Self::InternedDomainGoals, E> {
         data.into_iter().collect()
     }
 

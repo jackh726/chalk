@@ -8,7 +8,13 @@ use crate::RustIrDatabase;
 use chalk_ir::cast::{Cast, Caster};
 use chalk_ir::could_match::CouldMatch;
 use chalk_ir::interner::Interner;
-use chalk_ir::*;
+use chalk_ir::{
+    AliasEq, AliasTy, AsParameters, AssocTypeId, Binders, Canonical, CanonicalVarKinds, Constraint,
+    DomainGoal, Environment, Floundered, GeneratorId, GenericArg, Goal, GoalData, Goals,
+    InEnvironment, LifetimeOutlives, Normalize, OpaqueTyId, ProgramClause, ProgramClauses,
+    ProjectionTy, Scalar, Substitution, TraitId, TraitRef, Ty, TyKind, TyVariableKind,
+    TypeOutlives, UCanonical, UintTy, VariableKind, VariableKinds, WellFormed, WhereClause,
+};
 use rustc_hash::FxHashSet;
 use std::iter;
 use std::marker::PhantomData;
@@ -1108,10 +1114,11 @@ pub fn program_clauses_for_env<'db, I: Interner>(
     environment: &Environment<I>,
 ) -> ProgramClauses<I> {
     let mut last_round = environment
-        .clauses
+        .goals
         .as_slice(db.interner())
         .iter()
         .cloned()
+        .map(|g| g.cast::<ProgramClause<_>>(db.interner()))
         .collect::<FxHashSet<_>>();
     let mut closure = last_round.clone();
     let mut next_round = FxHashSet::default();

@@ -5,11 +5,7 @@
 //! The more interesting impls of `TypeVisitable` remain in the `visit` module.
 
 use crate::{
-    try_break, AdtId, AssocTypeId, ClausePriority, ClosureId, Constraints, ControlFlow,
-    DebruijnIndex, FloatTy, FnDefId, ForeignDefId, GeneratorId, GenericArg, Goals, ImplId, IntTy,
-    Interner, Mutability, OpaqueTyId, PlaceholderIndex, ProgramClause, ProgramClauses,
-    QuantifiedWhereClauses, QuantifierKind, Safety, Scalar, Substitution, TraitId,
-    TypeSuperVisitable, TypeVisitable, TypeVisitor, UintTy, UniverseIndex,
+    try_break, AdtId, AssocTypeId, ClausePriority, ClosureId, Constraints, ControlFlow, DebruijnIndex, DomainGoals, FloatTy, FnDefId, ForeignDefId, GeneratorId, GenericArg, Goals, ImplId, IntTy, Interner, Mutability, OpaqueTyId, PlaceholderIndex, ProgramClause, ProgramClauses, QuantifiedWhereClauses, QuantifierKind, Safety, Scalar, Substitution, TraitId, TypeSuperVisitable, TypeVisitable, TypeVisitor, UintTy, UniverseIndex
 };
 use std::{marker::PhantomData, sync::Arc};
 
@@ -227,6 +223,18 @@ impl<I: Interner> TypeVisitable<I> for ProgramClauses<I> {
 }
 
 impl<I: Interner> TypeVisitable<I> for Constraints<I> {
+    fn visit_with<B>(
+        &self,
+        visitor: &mut dyn TypeVisitor<I, BreakTy = B>,
+        outer_binder: DebruijnIndex,
+    ) -> ControlFlow<B> {
+        let interner = visitor.interner();
+
+        visit_iter(self.iter(interner), visitor, outer_binder)
+    }
+}
+
+impl<I: Interner> TypeVisitable<I> for DomainGoals<I> {
     fn visit_with<B>(
         &self,
         visitor: &mut dyn TypeVisitor<I, BreakTy = B>,

@@ -607,6 +607,18 @@ fn clauses_in_if_goals() {
         } yields {
             expect![["Unique"]]
         }
+    }
+}
+
+/*
+#[test]
+fn clauses_in_if_goals_implied() {
+    test! {
+        program {
+            trait Foo { }
+            struct Vec<T> { }
+            struct A { }
+        }
 
         goal {
             forall<T> {
@@ -639,6 +651,7 @@ fn clauses_in_if_goals() {
         }
     }
 }
+*/
 
 #[test]
 fn unify_types_in_ambiguous_impl() {

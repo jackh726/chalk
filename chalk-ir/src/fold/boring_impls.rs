@@ -121,6 +121,21 @@ impl<I: Interner> TypeFoldable<I> for ProgramClauses<I> {
     }
 }
 
+impl<I: Interner> TypeFoldable<I> for DomainGoals<I> {
+    fn try_fold_with<E>(
+        self,
+        folder: &mut dyn FallibleTypeFolder<I, Error = E>,
+        outer_binder: DebruijnIndex,
+    ) -> Result<Self, E> {
+        let interner = folder.interner();
+        let folded = self
+            .iter(interner)
+            .cloned()
+            .map(|p| p.try_fold_with(folder, outer_binder));
+        DomainGoals::from_fallible(interner, folded)
+    }
+}
+
 impl<I: Interner> TypeFoldable<I> for QuantifiedWhereClauses<I> {
     fn try_fold_with<E>(
         self,
